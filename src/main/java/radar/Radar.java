@@ -93,8 +93,9 @@ public class Radar implements OverlayRenderer, KeyBindingAdder {
         if (MAP.isPressed()) { mc.displayGuiScreen(new MapScreen()); return; }
         if (mc.currentScreen != null) return;
 
-        int cx = mc.mainWindow.getScaledWidth() - HALF - 5, cy = HALF + 5;
-        Gui.drawRect(cx - HALF, cy - HALF, cx + HALF, cy + HALF, 0xC0000000);
+        int cx = mc.mainWindow.getScaledWidth() - HALF - 8, cy = HALF + 8;
+        panel(cx - HALF, cy - HALF, cx + HALF, cy + HALF);
+        Gui.drawRect(cx - HALF, cy - HALF, cx + HALF, cy + HALF, 0xFFD6C49A);
         // north is up, 1 pixel = 1 block
         for (int x = -HALF; x < HALF; x += STEP) {
             for (int y = -HALF; y < HALF; y += STEP) {
@@ -112,6 +113,17 @@ public class Radar implements OverlayRenderer, KeyBindingAdder {
         double yaw = Math.toRadians(mc.player.rotationYaw);
         dot(cx, cy, 0xFFFFFFFF);
         dot(cx - (int) Math.round(Math.sin(yaw) * 4), cy + (int) Math.round(Math.cos(yaw) * 4), 0xFFFFFF00);
+        mc.fontRenderer.drawStringWithShadow("N", cx - 3, cy - HALF + 1, 0xFFFFFF);
+        String where = px + ", " + (int) mc.player.posY + ", " + pz;
+        mc.fontRenderer.drawStringWithShadow(where, cx - mc.fontRenderer.getStringWidth(where) / 2, cy + HALF + 6, 0xFFFFFF);
+    }
+
+    // raised grey panel, like the vanilla inventory
+    static void panel(int x1, int y1, int x2, int y2) {
+        Gui.drawRect(x1 - 4, y1 - 4, x2 + 4, y2 + 4, 0xFF000000);
+        Gui.drawRect(x1 - 3, y1 - 3, x2 + 3, y2 + 3, 0xFFFFFFFF);
+        Gui.drawRect(x1 - 1, y1 - 1, x2 + 3, y2 + 3, 0xFF555555);
+        Gui.drawRect(x1 - 1, y1 - 1, x2 + 1, y2 + 1, 0xFFC6C6C6);
     }
 
     static int clamp(int v) { return Math.max(-HALF + 1, Math.min(HALF - 1, v)); }
@@ -126,10 +138,12 @@ public class Radar implements OverlayRenderer, KeyBindingAdder {
             int cx = width / 2, cy = height / 2;
             int px = (int) Math.floor(mc.player.posX), pz = (int) Math.floor(mc.player.posZ);
             // 1 pixel = 2 blocks
+            panel(16, 20, width - 16, height - 16);
+            Gui.drawRect(16, 20, width - 16, height - 16, 0xFFD6C49A);
             for (Map.Entry<Long, Integer> e : colors.entrySet()) {
                 int x = (int) (e.getKey() >> 32) * STEP, z = (int) e.getKey().longValue() * STEP;
                 int sx = cx + (x - px) / STEP, sy = cy + (z - pz) / STEP;
-                if (sx >= 0 && sy >= 0 && sx < width && sy < height) Gui.drawRect(sx, sy, sx + 1, sy + 1, e.getValue());
+                if (sx >= 16 && sy >= 20 && sx < width - 16 && sy < height - 16) Gui.drawRect(sx, sy, sx + 1, sy + 1, e.getValue());
             }
             for (Point p : points) {
                 int sx = cx + (p.x - px) / STEP, sy = cy + (p.z - pz) / STEP;
@@ -169,6 +183,8 @@ public class Radar implements OverlayRenderer, KeyBindingAdder {
         @Override
         public void render(int mouseX, int mouseY, float partialTicks) {
             drawDefaultBackground();
+            panel(width / 2 - 125, height / 2 - 30, width / 2 + 125, height / 2 + 16);
+            Gui.drawRect(width / 2 - 125, height / 2 - 30, width / 2 + 125, height / 2 - 14, 0xFF555555);
             drawString(fontRenderer, "Nazwa waypointa (Enter: zapisz, Esc: anuluj)", width / 2 - 100, height / 2 - 24, 0xFFFFFF);
             field.drawTextField(mouseX, mouseY, partialTicks);
         }

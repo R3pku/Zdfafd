@@ -1,0 +1,6 @@
+{
+  "id": "minimapa",
+  "name": "MiniMapa",
+  "authors": ["me"],
+  "listeners": ["radar.Radar"]
+}

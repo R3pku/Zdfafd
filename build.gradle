@@ -13,6 +13,14 @@ buildscript {
 
 apply plugin: 'net.minecraftforge.gradle.tweaker-client'
 
+minecraft {
+    version = '1.13.2'
+    mappings = 'snapshot_20181106'
+    runDir = 'run'
+    tweakClass = 'org.dimdev.riftloader.launch.RiftLoaderClientTweaker'
+    makeObfSourceJar = false
+}
+
 version = '0.1'
 archivesBaseName = 'MiniMapa'
 sourceCompatibility = 1.8
@@ -25,6 +33,8 @@ repositories {
     maven { url 'https://maven.minecraftforge.net' }
 }
 
+// Two Rift interfaces, written here so Rift does not have to be downloaded.
+// They are only used for compiling and are left out of the jar.
 def stubDir = file('src/main/java/org/dimdev/rift/listener/client')
 stubDir.mkdirs()
 new File(stubDir, 'OverlayRenderer.java').text = """package org.dimdev.rift.listener.client;
@@ -32,3 +42,14 @@ public interface OverlayRenderer {
     void renderOverlay();
 }
 """
+new File(stubDir, 'KeyBindingAdder.java').text = """package org.dimdev.rift.listener.client;
+public interface KeyBindingAdder {
+    java.util.Collection<? extends net.minecraft.client.settings.KeyBinding> getKeyBindings();
+}
+"""
+
+jar {
+    exclude 'org/dimdev/**'
+}
+
+// KONIEC PLIKU
